@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Echo Studio 回声练习室：44 个国际音标、最小对立组听辨、语音识别跟读反馈，系统提升英语发音基础。">
+<title>Echo Studio · 回声练习室 — 英语发音基础</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎧</text></svg>">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="logo">🎧</span>
+    <div>
+      <h1>Echo Studio <small>回声练习室</small></h1>
+      <p>44 个国际音标 · 听辨 · 跟读 · 阶段测评</p>
+    </div>
+  </div>
+  <div class="top-actions">
+    <span id="profileBadge" class="badge hidden">👤 我的档案</span>
+    <span id="streakBadge" class="badge">连续练习 0 天</span>
+    <button id="btnSettings" class="ghost-btn">设置</button>
+  </div>
+</header>
+
+<nav class="tabs" id="tabs"></nav>
+
+<main></main>
+
+<!-- 设置 -->
+<div id="modal" class="modal hidden">
+  <div class="modal-card">
+    <div class="modal-head"><h3>设置</h3><button id="modalClose" class="ghost-btn">✕</button></div>
+    <div class="modal-body">
+      <label class="field">
+        <span>语速 <b id="rateVal">0.85</b>（越小越慢，适合初学）</span>
+        <input type="range" id="rateSlider" min="0.5" max="1.1" step="0.05">
+      </label>
+      <label class="field">
+        <span>口音偏好</span>
+        <select id="accentSel">
+          <option value="en-US">美音 en-US</option>
+          <option value="en-GB">英音 en-GB</option>
+        </select>
+      </label>
+      <label class="field">
+        <span>语音音色（不同音色质量差异较大，建议试听后选择）</span>
+        <select id="voiceSel"><option value="">自动（跟随口音偏好）</option></select>
+      </label>
+      <label class="field check">
+        <input type="checkbox" id="autoPlayChk">
+        <span>出题后自动朗读</span>
+      </label>
+      <hr>
+      <div class="field">
+        <span>学习档案（按档案隔离进度，适合多人共用或分阶段学习）</span>
+        <div class="row">
+          <select id="profileSel" style="flex:1;min-width:140px"></select>
+          <button class="btn sec" id="profileNew">新建档案</button>
+          <button class="btn sec" id="profileDel">删除当前档案</button>
+        </div>
+      </div>
+      <hr>
+      <div class="field">
+        <span>进度保存</span>
+        <p class="hint" style="margin-bottom:8px">每次作答自动保存到本机浏览器。更换设备或清理浏览器数据前，请先导出备份。</p>
+        <div class="row">
+          <button class="btn sec" id="btnExport">导出进度文件</button>
+          <label class="btn sec" style="cursor:pointer">导入进度文件
+            <input type="file" id="importFile" accept=".json,application/json" style="display:none">
+          </label>
+        </div>
+      </div>
+      <hr>
+      <div class="field">
+        <span>云端同步（可选 · 基于 Supabase，配置方法见 docs/CLOUD_SETUP.md）</span>
+        <div class="row" style="margin-bottom:6px">
+          <input type="text" id="cloudUrl" placeholder="Supabase 项目地址（https://xxx.supabase.co）" style="flex:1;min-width:180px">
+          <input type="text" id="cloudKey" placeholder="公开 Key（sb_publishable_... 或旧版 eyJ...）" style="flex:1;min-width:180px">
+        </div>
+        <div class="row" style="margin-bottom:6px">
+          <input type="text" id="cloudEmail" placeholder="邮箱" style="flex:1;min-width:140px">
+          <input type="password" id="cloudPwd" placeholder="密码" style="flex:1;min-width:140px">
+          <button class="btn sec" id="cloudSignUp">注册</button>
+          <button class="btn sec" id="cloudSignIn">登录</button>
+        </div>
+        <div class="row" style="margin-bottom:6px">
+          <button class="btn sec" id="cloudPush">上传当前档案</button>
+          <button class="btn sec" id="cloudPull">从云端恢复</button>
+          <label class="hint check"><input type="checkbox" id="cloudAuto">自动同步</label>
+          <button class="danger-btn" id="cloudOut">退出登录</button>
+        </div>
+        <p class="hint" id="cloudStatus"></p>
+      </div>
+      <hr>
+      <button id="btnReset" class="danger-btn">清空全部数据（建议先导出备份）</button>
+      <p class="hint" id="srHint"></p>
+    </div>
+  </div>
+</div>
+
+<!-- 首次使用引导 -->
+<div id="onboard" class="modal hidden">
+  <div class="modal-card">
+    <div class="modal-head"><h3>欢迎使用 Echo Studio 回声练习室</h3></div>
+    <div class="modal-body">
+      <p class="hint" style="margin-bottom:12px">这里的练习方法很朴素：听示范，然后像回声一样复现出来，再对照反馈修正。</p>
+      <ol style="line-height:2.1;font-size:14px;padding-left:20px">
+        <li><b>听辨练习</b>：每天 15 题，先让耳朵分清易混音</li>
+        <li><b>跟读练习</b>：听示范 → 复现 → 看识别反馈和录音回放</li>
+        <li><b>学习方法</b>：为中文母语者整理的发音要点与免费课程</li>
+        <li>每周做一次<b>阶段测评</b>，结果会自动进入你的练习队列</li>
+      </ol>
+      <p class="hint">建议使用 Chrome / Edge 浏览器；首次跟读时请允许麦克风权限。</p>
+      <button class="btn big" id="onboardStart" style="margin-top:10px">开始练习</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast hidden" aria-live="polite"></div>
+
+<script src="js/core.js"></script>
+<script src="js/data.js"></script>
+<script src="js/tips.js"></script>
+<script src="js/vocab.js"></script>
+<script src="js/cloud.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
