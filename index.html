@@ -4,6 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Echo Studio 回声练习室：44 个国际音标、最小对立组听辨、语音识别跟读反馈，系统提升英语发音基础。">
+<meta name="theme-color" content="#4f6ef7">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
 <title>Echo Studio · 回声练习室 — 英语发音基础</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎧</text></svg>">
 <link rel="stylesheet" href="css/style.css">
@@ -21,7 +24,8 @@
   <div class="top-actions">
     <span id="profileBadge" class="badge hidden">👤 我的档案</span>
     <span id="streakBadge" class="badge">连续练习 0 天</span>
-    <button id="btnSettings" class="ghost-btn">设置</button>
+    <button id="btnViewMode" class="ghost-btn" aria-label="切换界面模式" title="切换界面模式">🔄</button>
+    <button id="btnSettings" class="ghost-btn" aria-label="设置">⚙️</button>
   </div>
 </header>
 
@@ -37,6 +41,14 @@
       <label class="field">
         <span>语速 <b id="rateVal">0.85</b>（越小越慢，适合初学）</span>
         <input type="range" id="rateSlider" min="0.5" max="1.1" step="0.05">
+      </label>
+      <label class="field">
+        <span>界面模式</span>
+        <select id="viewModeSel">
+          <option value="auto">自动（跟随窗口宽度）</option>
+          <option value="mobile">手机版</option>
+          <option value="desktop">电脑版</option>
+        </select>
       </label>
       <label class="field">
         <span>口音偏好</span>
@@ -78,7 +90,7 @@
         <span>云端同步（可选 · 基于 Supabase，配置方法见 docs/CLOUD_SETUP.md）</span>
         <div class="row" style="margin-bottom:6px">
           <input type="text" id="cloudUrl" placeholder="Supabase 项目地址（https://xxx.supabase.co）" style="flex:1;min-width:180px">
-          <input type="text" id="cloudKey" placeholder="公开 Key（sb_publishable_... 或旧版 eyJ...）" style="flex:1;min-width:180px">
+          <input type="password" id="cloudKey" placeholder="公开 Key（sb_publishable_... 或旧版 eyJ...，已保存则留空）" style="flex:1;min-width:180px" autocomplete="off">
         </div>
         <div class="row" style="margin-bottom:6px">
           <input type="text" id="cloudEmail" placeholder="邮箱" style="flex:1;min-width:140px">
